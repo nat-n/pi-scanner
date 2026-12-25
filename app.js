@@ -4,9 +4,12 @@
 
 var http = require('http');
 var fs = require('fs');
+var path = require('path');
 var piIndexScanner = require(__dirname + '/lib/indexScanner.js');
 
 var portNumber = 31415;
+
+var wwwDir = path.join(__dirname, 'www');
 
 var indexDir = (process.argv[2] || __dirname + "/index/");
 indexDir = (indexDir[indexDir.length-1] === '/' ? indexDir : indexDir + '/');
@@ -67,10 +70,17 @@ var canned_responses = {
   serve_asset: function(res, req) {
     var file_path, fileStat, file, mimeType;
     if (req.url === '' || req.url === '/') {
-      file_path = __dirname + "/www/index.html";
+      file_path = path.join(wwwDir, 'index.html');
     } else {
-      file_path = __dirname + "/www" + req.url;
+      file_path = path.join(wwwDir, req.url);
     }
+
+    // join resolves any '..', so a path that climbs out of www no longer starts with it
+    if (file_path.indexOf(wwwDir + path.sep) !== 0) {
+      this.nothing_here(res, req);
+      return;
+    }
+
     if (fs.existsSync(file_path)) {
       fileStat = fs.lstatSync(file_path);
       if (fileStat.isFile(file_path)) {
