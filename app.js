@@ -13,7 +13,9 @@ indexDir = (indexDir[indexDir.length-1] === '/' ? indexDir : indexDir + '/');
 var digitsFile = (process.argv[3] || __dirname + "/pi-digits");
 
 var log = function(message) {
-  fs.appendFile(__dirname + '/../piScanner_log.txt', (new Date()).toGMTString() + ' : ' + message + '\n');
+  fs.appendFile(__dirname + '/../piScanner_log.txt', (new Date()).toGMTString() + ' : ' + message + '\n', function(err) {
+    if (err) console.error('Could not write to the log file: ' + err.message);
+  });
   console.log((new Date()).toGMTString() + ' : ' + message);
 };
 
@@ -151,10 +153,11 @@ http.createServer(function (req, res) {
         query = /^(\d+):(\d+)$/.exec(path[2]);
         if (path.length !== 3 || !query) {
           canned_responses.malformed_query(res, req);
-        } else {
-          start = parseInt(query[1]);
-          end = parseInt(query[2]);
+          break;
         }
+
+        start = parseInt(query[1]);
+        end = parseInt(query[2]);
 
         if (start < 0 || end <= start || end > fs.statSync(digitsFile).size) {
           canned_responses.bad_range(res, req);
