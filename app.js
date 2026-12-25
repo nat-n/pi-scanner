@@ -75,8 +75,8 @@ var canned_responses = {
       file_path = path.join(wwwDir, req.url);
     }
 
-    // join resolves any '..', so a path that climbs out of www no longer starts with it
-    if (file_path.indexOf(wwwDir + path.sep) !== 0) {
+    // Refuse any '..' segment, and anything that still resolves to outside www
+    if (/(^|[\\/])\.\.([\\/]|$)/.test(req.url) || file_path.indexOf(wwwDir + path.sep) !== 0) {
       this.nothing_here(res, req);
       return;
     }
